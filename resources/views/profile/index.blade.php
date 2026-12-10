@@ -213,6 +213,171 @@
             display: none !important;
         }
 
+
+        .history-card {
+            margin-top: 24px;
+            padding: 32px 38px;
+            background: #fff;
+            border: 1px solid #e4eee8;
+            border-radius: 24px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, .07);
+        }
+
+        .history-subtitle {
+            margin: 7px 0 0;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .history-count {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: #ecfdf5;
+            color: var(--green-dark);
+            font-size: 13px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .history-table {
+            min-width: 690px;
+            margin: 0;
+            vertical-align: middle;
+        }
+
+        .history-table thead th {
+            padding: 14px 12px;
+            border-bottom: 1px solid #e7eee9;
+            color: #718096;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .history-table tbody td {
+            padding: 17px 12px;
+            border-bottom: 1px solid #edf2ee;
+            color: #34463e;
+            font-size: 13px;
+        }
+
+        .history-table tbody tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .booking-code {
+            color: var(--green-dark);
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .booking-detail {
+            display: block;
+            margin-top: 4px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 7px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .status-waiting {
+            background: #fff7e6;
+            color: #a16207;
+        }
+
+        .status-approved {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-cancelled {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .history-action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 11px;
+            border: 1px solid #cfe5da;
+            border-radius: 9px;
+            background: #fff;
+            color: var(--green-dark);
+            font-size: 12px;
+            font-weight: 800;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .history-action:hover {
+            background: #ecfdf5;
+            color: var(--green-dark);
+        }
+
+        .history-empty {
+            padding: 38px 20px;
+            border: 1px dashed #cfe0d5;
+            border-radius: 16px;
+            background: #fbfdfb;
+            text-align: center;
+        }
+
+        .history-empty-icon {
+            display: inline-flex;
+            width: 54px;
+            height: 54px;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+            border-radius: 50%;
+            background: #ecfdf5;
+            color: var(--green);
+        }
+
+        .history-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px 18px;
+            margin-top: 18px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        @media (max-width: 600px) {
+            .history-card {
+                padding: 25px 20px;
+            }
+
+            .history-card .section-heading {
+                align-items: center;
+            }
+
+            .history-card .section-title {
+                font-size: 18px;
+            }
+
+            .history-count {
+                font-size: 11px;
+                padding: 7px 9px;
+            }
+        }
+
         @media (max-width: 600px) {
             .profile-container {
                 margin: 25px auto;
@@ -404,6 +569,138 @@
             </form>
 
         </div>
+
+        <!-- RIWAYAT PEMESANAN PELANGGAN -->
+        <section class="history-card" aria-labelledby="historyTitle">
+            <div class="section-heading">
+                <div>
+                    <h2 class="section-title" id="historyTitle">Riwayat Pemesanan</h2>
+                    <p class="history-subtitle">
+                        Pantau pemesanan lapangan dan lihat apakah booking sudah disetujui penjaga.
+                    </p>
+                </div>
+
+                <span class="history-count">
+                    <i data-lucide="calendar-check" style="width:16px;height:16px;"></i>
+                    {{ $bookingHistory->total() }} Pesanan
+                </span>
+            </div>
+
+            @if ($bookingHistory->count() > 0)
+                <div class="table-responsive">
+                    <table class="table history-table">
+                        <thead>
+                            <tr>
+                                <th>Kode / Lapangan</th>
+                                <th>Tanggal & Jam</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($bookingHistory as $booking)
+                                @php
+                                    $statusLabel = 'Menunggu pembayaran';
+                                    $statusClass = 'status-waiting';
+                                    $statusDescription = 'Selesaikan pembayaran agar booking dapat diverifikasi penjaga.';
+
+                                    if ($booking->status === 'confirmed') {
+                                        $statusLabel = 'Disetujui';
+                                        $statusClass = 'status-approved';
+                                        $statusDescription = 'Booking sudah disetujui oleh penjaga.';
+                                    } elseif ($booking->status === 'cancelled') {
+                                        $statusLabel = 'Dibatalkan';
+                                        $statusClass = 'status-cancelled';
+                                        $statusDescription = 'Booking ini telah dibatalkan.';
+                                    } elseif (!empty($booking->payment_method)) {
+                                        $statusLabel = 'Menunggu verifikasi';
+                                        $statusDescription = 'Pembayaran sudah dikirim dan sedang menunggu pemeriksaan penjaga.';
+                                    }
+                                @endphp
+
+                                <tr>
+                                    <td>
+                                        <span class="booking-code">
+                                            BKG-{{ str_pad($booking->id, 3, '0', STR_PAD_LEFT) }}
+                                        </span>
+                                        <span class="booking-detail">
+                                            {{ $booking->court?->name ?? 'Lapangan' }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {{ \Carbon\Carbon::parse($booking->booking_date)->translatedFormat('d M Y') }}
+                                        <span class="booking-detail">
+                                            {{ \Carbon\Carbon::parse($booking->start_time)->format('H:i') }}
+                                            –
+                                            {{ \Carbon\Carbon::parse($booking->end_time)->format('H:i') }}
+                                            ({{ $booking->duration_hours }} jam)
+                                        </span>
+                                    </td>
+                                    <td class="fw-bold">
+                                        Rp{{ number_format((float) $booking->total_price, 0, ',', '.') }}
+                                    </td>
+                                    <td>
+                                        <span class="status-pill {{ $statusClass }}" title="{{ $statusDescription }}">
+                                            {{ $statusLabel }}
+                                        </span>
+                                        <span class="booking-detail">{{ $statusDescription }}</span>
+                                    </td>
+                                    <td>
+                                        @if ($booking->status === 'confirmed')
+                                            <a href="{{ route('payment.receipt', $booking->id) }}" class="history-action">
+                                                <i data-lucide="receipt" style="width:14px;height:14px;"></i>
+                                                Invoice
+                                            </a>
+                                        @elseif ($booking->status === 'pending' && !empty($booking->payment_method))
+                                            <a href="{{ route('payment.waiting', $booking->id) }}" class="history-action">
+                                                Lihat status
+                                            </a>
+                                        @elseif ($booking->status === 'pending')
+                                            <a href="{{ route('payment.show', $booking->id) }}" class="history-action">
+                                                Bayar sekarang
+                                            </a>
+                                        @else
+                                            <span class="text-muted">—</span>
+                                        @endif
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3">
+                    <small class="text-muted">
+                        Menampilkan {{ $bookingHistory->firstItem() }}–{{ $bookingHistory->lastItem() }}
+                        dari {{ $bookingHistory->total() }} pemesanan.
+                    </small>
+                    {{ $bookingHistory->links() }}
+                </div>
+
+                <div class="history-legend">
+                    <span><span class="status-pill status-waiting">Menunggu pembayaran</span> Belum mengirim pembayaran</span>
+                    <span><span class="status-pill status-waiting">Menunggu verifikasi</span> Menunggu persetujuan penjaga</span>
+                    <span><span class="status-pill status-approved">Disetujui</span> Booking diterima</span>
+                    <span><span class="status-pill status-cancelled">Dibatalkan</span> Booking dibatalkan</span>
+                </div>
+            @else
+                <div class="history-empty">
+                    <span class="history-empty-icon">
+                        <i data-lucide="calendar-days" style="width:25px;height:25px;"></i>
+                    </span>
+                    <h3 class="h6 fw-bold mb-2">Belum Ada Riwayat Pemesanan</h3>
+                    <p class="text-muted small mb-3">
+                        Pemesanan yang kamu buat akan muncul di halaman ini.
+                    </p>
+                    <a href="{{ route('booking.index') }}" class="btn-edit text-decoration-none">
+                        <i data-lucide="plus" style="width:17px;height:17px;"></i>
+                        Booking Lapangan
+                    </a>
+                </div>
+            @endif
+        </section>
+
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
