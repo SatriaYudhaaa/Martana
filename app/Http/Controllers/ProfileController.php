@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Booking;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -13,7 +14,15 @@ class ProfileController extends Controller
     {
         $user = Auth::guard('web')->user();
 
-        return view('profile.index', compact('user'));
+        // Ambil hanya riwayat booking milik pelanggan yang sedang login.
+        // Relasi court dimuat agar nama lapangan tampil tanpa query berulang.
+        $bookingHistory = Booking::with('court')
+            ->where('user_id', $user->id)
+            ->orderByDesc('booking_date')
+            ->orderByDesc('start_time')
+            ->paginate(5);
+
+        return view('profile.index', compact('user', 'bookingHistory'));
     }
 
     // Memperbarui data profil pelanggan
