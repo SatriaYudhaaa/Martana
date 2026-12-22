@@ -508,7 +508,7 @@
                                 <form
                                     action="{{ route('penjaga.booking.destroy', $booking->id) }}"
                                     method="POST"
-                                    onsubmit="return confirm('Yakin menghapus BKG-{{ str_pad($booking->id, 3, '0', STR_PAD_LEFT) }}? Data booking dan bukti pembayarannya akan dihapus permanen.')">
+                                    data-confirm="delete" data-confirm-title="Hapus booking?" data-confirm-message="Yakin menghapus BKG-{{ str_pad($booking->id, 3, '0', STR_PAD_LEFT) }}? Data booking dan bukti pembayarannya akan dihapus permanen." data-confirm-label="Ya, hapus">
 
                                     @csrf
                                     @method('DELETE')
@@ -532,7 +532,7 @@
                                 <form
                                     action="{{ route('penjaga.booking.confirm', $booking->id) }}"
                                     method="POST"
-                                    data-confirm="delete" data-confirm-title="Konfirmasi penghapusan" data-confirm-message="Pastikan pembayaran sudah diperiksa. Yakin ingin mengonfirmasi booking ini?" data-confirm-label="Ya, hapus">
+                                    data-confirm="action" data-confirm-title="Konfirmasi pembayaran?" data-confirm-message="Pastikan pembayaran sudah diperiksa. Yakin ingin mengonfirmasi booking ini?" data-confirm-label="Ya, konfirmasi">
 
                                     @csrf
 
@@ -550,7 +550,7 @@
                                 <form
                                     action="{{ route('penjaga.booking.cancel', $booking->id) }}"
                                     method="POST"
-                                    data-confirm="delete" data-confirm-title="Konfirmasi penghapusan" data-confirm-message="Yakin ingin membatalkan booking ini?" data-confirm-label="Ya, hapus">
+                                    data-confirm="action" data-confirm-title="Batalkan booking?" data-confirm-message="Yakin ingin membatalkan booking ini?" data-confirm-label="Ya, batalkan">
 
                                     @csrf
 
