@@ -686,17 +686,6 @@
             accept.focus();
         };
 
-        document.addEventListener('click', (event) => {
-            const trigger = event.target.closest('[data-confirm]');
-            if (!trigger) return;
-
-            const form = trigger.closest('form');
-            if (!form) return;
-
-            event.preventDefault();
-            openDialog(form, trigger);
-        });
-
         document.addEventListener('submit', (event) => {
             const form = event.target;
             if (!(form instanceof HTMLFormElement)) return;
