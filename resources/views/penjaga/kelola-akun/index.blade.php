@@ -35,6 +35,70 @@
         margin-top: 8px;
     }
 
+    .account-add-button {
+        border: none;
+        border-radius: 8px;
+        background: #08764f;
+        color: #fff;
+        padding: 11px 16px;
+        font: inherit;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .account-add-button:hover {
+        background: #065f46;
+    }
+
+    .account-alert {
+        padding: 12px 15px;
+        border-radius: 9px;
+        margin-bottom: 16px;
+        font-size: 13px;
+    }
+
+    .account-alert-success {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .account-alert-error {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .account-form-field {
+        margin-bottom: 14px;
+    }
+
+    .account-form-field label {
+        display: block;
+        margin-bottom: 7px;
+        color: #334155;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .account-form-field input {
+        width: 100%;
+        padding: 11px 12px;
+        border: 1px solid #dce5df;
+        border-radius: 8px;
+        font: inherit;
+        font-size: 13px;
+    }
+
+    .account-form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 9px;
+        margin-top: 18px;
+    }
+
     .account-toolbar {
         display: flex;
         gap: 12px;
@@ -189,6 +253,23 @@
     }
 </style>
 
+@if(session('success'))
+    <div class="account-alert account-alert-success">
+        <i class="bi bi-check-circle-fill me-2"></i>{{ session('success') }}
+    </div>
+@endif
+
+@if($errors->any())
+    <div class="account-alert account-alert-error">
+        <strong>Data belum bisa disimpan.</strong>
+        <ul style="margin:7px 0 0 18px;">
+            @foreach($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    </div>
+@endif
+
 {{-- STATISTIK --}}
 <div class="account-stats">
 
@@ -221,10 +302,16 @@
 {{-- DAFTAR PELANGGAN --}}
 <div class="account-panel">
 
-    <h4 style="font-size:16px;font-weight:700;">
-        <i class="bi bi-person-lines-fill me-2" style="color:#08764f;"></i>
-        Daftar Akun Pelanggan
-    </h4>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+        <h4 style="font-size:16px;font-weight:700;margin:0;">
+            <i class="bi bi-person-lines-fill me-2" style="color:#08764f;"></i>
+            Daftar Akun Pelanggan
+        </h4>
+        <button type="button" class="account-add-button" onclick="bukaTambahPelanggan()">
+            <i class="bi bi-person-plus"></i>
+            Tambah Pelanggan
+        </button>
+    </div>
 
     {{-- PENCARIAN DAN FILTER --}}
     <form action="{{ route('penjaga.kelola-akun') }}" method="GET">
@@ -350,6 +437,46 @@
 
 </div>
 
+{{-- MODAL TAMBAH PELANGGAN --}}
+<div id="modalTambahPelanggan" class="account-modal" hidden>
+    <div class="account-modal-content">
+        <h3><i class="bi bi-person-plus me-2" style="color:#08764f;"></i>Tambah Akun Pelanggan</h3>
+        <p style="font-size:12px;color:#64748b;margin:-10px 0 18px;">
+            Penjaga dapat membantu pelanggan membuat akun agar pelanggan bisa login dan melakukan booking sendiri.
+        </p>
+
+        <form action="{{ route('penjaga.kelola-akun.store') }}" method="POST">
+            @csrf
+            <div class="account-form-field">
+                <label for="customer_name">Nama lengkap</label>
+                <input id="customer_name" type="text" name="name" value="{{ old('name') }}" maxlength="255" required>
+            </div>
+            <div class="account-form-field">
+                <label for="customer_email">Email aktif pelanggan</label>
+                <input id="customer_email" type="email" name="email" value="{{ old('email') }}" maxlength="255" required>
+            </div>
+            <div class="account-form-field">
+                <label for="customer_phone">Nomor HP</label>
+                <input id="customer_phone" type="tel" name="phone" value="{{ old('phone') }}" inputmode="numeric" pattern="08[0-9]{10}" maxlength="12" placeholder="08xxxxxxxxxx" required>
+                <small style="display:block;color:#94a3b8;margin-top:5px;">Gunakan nomor aktif yang diawali 08 dan terdiri dari 12 digit.</small>
+            </div>
+            <div class="account-form-field">
+                <label for="customer_password">Password sementara</label>
+                <input id="customer_password" type="password" name="password" minlength="8" autocomplete="new-password" required>
+                <small style="display:block;color:#94a3b8;margin-top:5px;">Buat password bersama pelanggan dan sampaikan agar disimpan dengan aman.</small>
+            </div>
+            <div class="account-form-field">
+                <label for="customer_password_confirmation">Konfirmasi password</label>
+                <input id="customer_password_confirmation" type="password" name="password_confirmation" minlength="8" autocomplete="new-password" required>
+            </div>
+            <div class="account-form-actions">
+                <button type="button" class="reset-button" onclick="tutupTambahPelanggan()">Batal</button>
+                <button type="submit" class="account-add-button">Simpan Pelanggan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 {{-- MODAL DETAIL --}}
 <div id="modalDetailAkun" class="account-modal" hidden>
 
@@ -398,6 +525,15 @@
 </div>
 
 <script>
+    function bukaTambahPelanggan() {
+        document.getElementById('modalTambahPelanggan').hidden = false;
+        document.getElementById('customer_name').focus();
+    }
+
+    function tutupTambahPelanggan() {
+        document.getElementById('modalTambahPelanggan').hidden = true;
+    }
+
     function lihatDetail(button) {
         document.getElementById('detailNama').textContent =
             button.dataset.name;
@@ -421,6 +557,10 @@
         document.getElementById('modalDetailAkun').hidden = true;
     }
 
+    document.getElementById('modalTambahPelanggan').addEventListener('click', function(event) {
+        if (event.target === this) tutupTambahPelanggan();
+    });
+
     document.getElementById('modalDetailAkun').addEventListener(
         'click',
         function(event) {
@@ -433,8 +573,15 @@
     document.addEventListener('keydown', function(event) {
         if (event.key === 'Escape') {
             tutupDetail();
+            tutupTambahPelanggan();
         }
     });
 </script>
+
+@if($errors->any())
+    <script>
+        document.getElementById('modalTambahPelanggan').hidden = false;
+    </script>
+@endif
 
 @endsection

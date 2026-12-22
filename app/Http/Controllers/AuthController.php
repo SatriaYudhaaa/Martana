@@ -39,6 +39,8 @@ class AuthController extends Controller
             'email' => $validated['email'],
             'phone' => $validated['phone'],
             'password' => Hash::make($validated['password']),
+            'role' => 'pelanggan',
+            'is_active' => true,
         ]);
 
         return redirect()->route('login')

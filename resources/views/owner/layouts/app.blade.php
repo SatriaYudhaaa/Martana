@@ -677,10 +677,10 @@
                 </div>
             </div>
 
-            <form action="{{ route('logout') }}" method="POST">
+            <form action="{{ route('admin.logout') }}" method="POST">
                 @csrf
 
-                <button type="submit" class="logout">
+                <button type="submit" class="logout" data-logout-confirm>
                     <svg viewBox="0 0 24 24">
                         <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
                         <path d="M16 17l5-5-5-5"/>
@@ -719,6 +719,29 @@
 
     </main>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+document.querySelectorAll('form').forEach((form) => {
+    if (!form.querySelector('[data-logout-confirm]')) return;
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const result = await Swal.fire({
+            icon: 'question',
+            title: 'Keluar dari akun?',
+            text: 'Kamu perlu login kembali untuk mengakses panel owner.',
+            showCancelButton: true,
+            confirmButtonText: 'Ya, logout',
+            cancelButtonText: 'Tetap di sini',
+            confirmButtonColor: '#087f5b',
+            cancelButtonColor: '#64748b',
+            reverseButtons: true,
+            focusCancel: true
+        });
+        if (result.isConfirmed) form.submit();
+    });
+});
+</script>
 
 @stack('scripts')
 
