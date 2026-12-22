@@ -101,7 +101,7 @@
                 </li>
 
                 <li class="nav-item">
-                    <form action="{{ route('logout') }}" method="POST">
+                    <form action="{{ route('logout') }}" method="POST" data-customer-logout>
                         @csrf
                         <button type="submit" class="btn btn-martana navbar-booking-btn">
                             Logout
@@ -475,6 +475,26 @@
             confirmButtonColor: '#087f5b'
         });
     @endif
+</script>
+<script>
+    document.querySelectorAll('form[data-customer-logout]').forEach((form) => {
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const result = await Swal.fire({
+                icon: 'question',
+                title: 'Keluar dari akun?',
+                text: 'Kamu perlu login kembali untuk melakukan booking.',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, logout',
+                cancelButtonText: 'Tetap di sini',
+                confirmButtonColor: '#087f5b',
+                cancelButtonColor: '#64748b',
+                reverseButtons: true,
+                focusCancel: true
+            });
+            if (result.isConfirmed) form.submit();
+        });
+    });
 </script>
 </body>
 </html>
