@@ -186,6 +186,54 @@
             background: rgba(255,255,255,.10);
         }
 
+        /* CUSTOM CONFIRMATION DIALOG */
+        .martana-confirm-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 100000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(10, 25, 19, .62);
+            backdrop-filter: blur(3px);
+        }
+        .martana-confirm-overlay.is-open { display: flex; }
+        .martana-confirm-dialog {
+            width: min(420px, 100%);
+            padding: 26px;
+            border-radius: 18px;
+            background: #fff;
+            box-shadow: 0 24px 70px rgba(0,0,0,.24);
+            text-align: center;
+            animation: martanaDialogIn .18s ease-out;
+        }
+        .martana-confirm-icon {
+            width: 56px;
+            height: 56px;
+            display: grid;
+            place-items: center;
+            margin: 0 auto 15px;
+            border-radius: 50%;
+            background: #fff1e6;
+            color: #c66a19;
+            font-size: 25px;
+        }
+        .martana-confirm-dialog h3 { color: #183f32; font-size: 19px; margin-bottom: 8px; }
+        .martana-confirm-dialog p { color: #64748b; font-size: 13px; line-height: 1.6; margin-bottom: 22px; }
+        .martana-confirm-actions { display: flex; justify-content: center; gap: 10px; }
+        .martana-confirm-actions button {
+            min-width: 112px; border: 0; border-radius: 9px; padding: 11px 15px;
+            font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+        }
+        .martana-confirm-cancel { background: #eef3ef; color: #42534a; }
+        .martana-confirm-accept { background: #08764f; color: #fff; }
+        .martana-confirm-accept.is-danger { background: #b33c35; }
+        @keyframes martanaDialogIn {
+            from { opacity: 0; transform: translateY(8px) scale(.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
         /* MAIN CONTENT */
         .main {
             margin-left: 255px;
