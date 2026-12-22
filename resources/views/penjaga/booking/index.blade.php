@@ -532,7 +532,7 @@
                                 <form
                                     action="{{ route('penjaga.booking.confirm', $booking->id) }}"
                                     method="POST"
-                                    onsubmit="return confirm('Pastikan pembayaran sudah diperiksa. Yakin ingin mengonfirmasi booking ini?')">
+                                    data-confirm="delete" data-confirm-title="Konfirmasi penghapusan" data-confirm-message="Pastikan pembayaran sudah diperiksa. Yakin ingin mengonfirmasi booking ini?" data-confirm-label="Ya, hapus">
 
                                     @csrf
 
@@ -550,7 +550,7 @@
                                 <form
                                     action="{{ route('penjaga.booking.cancel', $booking->id) }}"
                                     method="POST"
-                                    onsubmit="return confirm('Yakin ingin membatalkan booking ini?')">
+                                    data-confirm="delete" data-confirm-title="Konfirmasi penghapusan" data-confirm-message="Yakin ingin membatalkan booking ini?" data-confirm-label="Ya, hapus">
 
                                     @csrf
 
