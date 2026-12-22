@@ -650,36 +650,32 @@
 
             <div class="booking-form-grid">
 
+                {{-- PILIH AKUN PELANGGAN YANG SUDAH TERDAFTAR --}}
+                <div class="booking-field" style="grid-column:1/-1;">
+                    <label for="modal_user_id">Akun pelanggan (opsional)</label>
+                    <select id="modal_user_id" name="user_id" onchange="isiDataPelangganTerpilih()">
+                        <option value="">Booking tanpa akun / isi data manual</option>
+                        @foreach ($customers ?? [] as $customer)
+                            <option value="{{ $customer->id }}"
+                                data-name="{{ $customer->name }}"
+                                data-phone="{{ $customer->phone }}">
+                                {{ $customer->name }} — {{ $customer->phone }}
+                            </option>
+                        @endforeach
+                    </select>
+                    <small>Pilih akun jika booking dibuatkan untuk pelanggan yang sudah memiliki akun Martana.</small>
+                </div>
+
                 {{-- NAMA --}}
                 <div class="booking-field">
-
-                    <label for="modal_customer_name">
-                        Nama pelanggan
-                    </label>
-
-                    <input
-                        id="modal_customer_name"
-                        name="customer_name"
-                        type="text"
-                        maxlength="255"
-                        required>
-
+                    <label for="modal_customer_name">Nama pelanggan</label>
+                    <input id="modal_customer_name" name="customer_name" type="text" maxlength="255" required>
                 </div>
 
                 {{-- TELEPON --}}
                 <div class="booking-field">
-
-                    <label for="modal_phone">
-                        Nomor telepon
-                    </label>
-
-                    <input
-                        id="modal_phone"
-                        name="phone"
-                        type="text"
-                        maxlength="20"
-                        required>
-
+                    <label for="modal_phone">Nomor telepon</label>
+                    <input id="modal_phone" name="phone" type="text" maxlength="20" required>
                 </div>
 
                 {{-- LAPANGAN --}}
@@ -854,6 +850,14 @@
     const bookingStoreUrl = @json(route('penjaga.booking.store'));
 
 
+    function isiDataPelangganTerpilih() {
+        const select = document.getElementById('modal_user_id');
+        const option = select.options[select.selectedIndex];
+        if (!option || !option.value) return;
+        document.getElementById('modal_customer_name').value = option.dataset.name || '';
+        document.getElementById('modal_phone').value = option.dataset.phone || '';
+    }
+
     // BUKA MODAL TAMBAH
     function openCreateBooking() {
 
@@ -862,6 +866,7 @@
         bookingForm.action = bookingStoreUrl;
 
         document.getElementById('bookingMethodField').innerHTML = '';
+        document.getElementById('modal_user_id').value = '';
 
         document.getElementById('bookingModalTitle').textContent =
             'Tambah Booking';
@@ -896,6 +901,7 @@
         document.getElementById('bookingSubmitButton').textContent =
             'Simpan Perubahan';
 
+        document.getElementById('modal_user_id').value = '';
         document.getElementById('modal_customer_name').value =
             button.dataset.customer || '';
 
