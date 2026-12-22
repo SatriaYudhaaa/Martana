@@ -448,7 +448,7 @@
 
                 @csrf
 
-                <button type="submit" class="logout-button">
+                <button type="submit" class="logout-button" data-logout-confirm>
 
                     <i class="bi bi-box-arrow-left"></i>
                     <span class="logout-text">Logout</span>
@@ -514,6 +514,29 @@
 
     </main>
 
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+document.querySelectorAll('form').forEach((form) => {
+    if (!form.querySelector('[data-logout-confirm]')) return;
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const result = await Swal.fire({
+            icon: 'question',
+            title: 'Keluar dari akun?',
+            text: 'Kamu perlu login kembali untuk mengakses panel penjaga.',
+            showCancelButton: true,
+            confirmButtonText: 'Ya, logout',
+            cancelButtonText: 'Tetap di sini',
+            confirmButtonColor: '#087f5b',
+            cancelButtonColor: '#64748b',
+            reverseButtons: true,
+            focusCancel: true
+        });
+        if (result.isConfirmed) form.submit();
+    });
+});
+</script>
 
     @stack('scripts')
 
