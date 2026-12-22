@@ -614,6 +614,7 @@
         const message = document.getElementById('martanaConfirmMessage');
         const accept = document.getElementById('martanaConfirmAccept');
         const cancel = document.getElementById('martanaConfirmCancel');
+        let skipNextSubmit = false;
         let pendingForm = null;
         let previousFocus = null;
 
@@ -652,20 +653,39 @@
             const form = event.target;
             if (!(form instanceof HTMLFormElement)) return;
 
+            if (skipNextSubmit) {
+                skipNextSubmit = false;
+                return;
+            }
+
             const submitter = event.submitter;
-            const needsConfirmation = form.dataset.confirm || form.querySelector('[data-confirm]');
+            const trigger = submitter && submitter.matches('[data-confirm]')
+                ? submitter
+                : form.querySelector('[data-confirm]');
+            const needsConfirmation = form.dataset.confirm || trigger;
             if (!needsConfirmation || form.dataset.confirmed === 'true') return;
 
             event.preventDefault();
-            openDialog(form, submitter || form.querySelector('[data-confirm]'));
+            openDialog(form, trigger || form);
         }, true);
 
         accept.addEventListener('click', () => {
             if (!pendingForm) return;
             const form = pendingForm;
+            const trigger = previousFocus;
+            const submitter = trigger instanceof HTMLElement && trigger.form === form
+                ? trigger
+                : undefined;
+
             form.dataset.confirmed = 'true';
+            skipNextSubmit = true;
             closeDialog();
-            form.requestSubmit();
+
+            if (submitter) {
+                form.requestSubmit(submitter);
+            } else {
+                form.requestSubmit();
+            }
         });
 
         cancel.addEventListener('click', closeDialog);
