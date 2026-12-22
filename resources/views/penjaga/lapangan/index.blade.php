@@ -422,7 +422,7 @@
                                 <form
                                     action="{{ route('penjaga.lapangan.destroy', $court->id) }}"
                                     method="POST"
-                                    onsubmit="return confirm('Yakin ingin menghapus lapangan {{ $court->name }}? Lapangan hanya dapat dihapus jika belum memiliki riwayat booking.')">
+                                    data-confirm="delete" data-confirm-title="Konfirmasi penghapusan" data-confirm-message="Yakin ingin menghapus lapangan {{ $court->name }}? Lapangan hanya dapat dihapus jika belum memiliki riwayat booking." data-confirm-label="Ya, hapus">
 
                                     @csrf
                                     @method('DELETE')
