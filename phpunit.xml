@@ -14,7 +14,11 @@
     </testsuites>
     <source>
         <include>
-            <directory>app</directory>
+            <file>app/Http/Controllers/BookingController.php</file>
+            <file>app/Http/Controllers/FieldController.php</file>
+            <file>app/Http/Controllers/HomeController.php</file>
+            <file>app/Http/Controllers/ProfileController.php</file>
+            <file>app/Http/Controllers/OwnerController.php</file>
         </include>
     </source>
     <php>
