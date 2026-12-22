@@ -508,7 +508,7 @@
                                 <form
                                     action="{{ route('penjaga.booking.destroy', $booking->id) }}"
                                     method="POST"
-                                    onsubmit="return confirm('Yakin menghapus BKG-{{ str_pad($booking->id, 3, '0', STR_PAD_LEFT) }}? Data booking dan bukti pembayarannya akan dihapus permanen.')">
+                                    data-confirm="delete" data-confirm-title="Hapus booking?" data-confirm-message="Yakin menghapus BKG-{{ str_pad($booking->id, 3, '0', STR_PAD_LEFT) }}? Data booking dan bukti pembayarannya akan dihapus permanen." data-confirm-label="Ya, hapus">
 
                                     @csrf
                                     @method('DELETE')
@@ -532,7 +532,7 @@
                                 <form
                                     action="{{ route('penjaga.booking.confirm', $booking->id) }}"
                                     method="POST"
-                                    onsubmit="return confirm('Pastikan pembayaran sudah diperiksa. Yakin ingin mengonfirmasi booking ini?')">
+                                    data-confirm="action" data-confirm-title="Konfirmasi pembayaran?" data-confirm-message="Pastikan pembayaran sudah diperiksa. Yakin ingin mengonfirmasi booking ini?" data-confirm-label="Ya, konfirmasi">
 
                                     @csrf
 
@@ -550,7 +550,7 @@
                                 <form
                                     action="{{ route('penjaga.booking.cancel', $booking->id) }}"
                                     method="POST"
-                                    onsubmit="return confirm('Yakin ingin membatalkan booking ini?')">
+                                    data-confirm="action" data-confirm-title="Batalkan booking?" data-confirm-message="Yakin ingin membatalkan booking ini?" data-confirm-label="Ya, batalkan">
 
                                     @csrf
 
@@ -650,36 +650,32 @@
 
             <div class="booking-form-grid">
 
+                {{-- PILIH AKUN PELANGGAN YANG SUDAH TERDAFTAR --}}
+                <div class="booking-field" style="grid-column:1/-1;">
+                    <label for="modal_user_id">Akun pelanggan (opsional)</label>
+                    <select id="modal_user_id" name="user_id" onchange="isiDataPelangganTerpilih()">
+                        <option value="">Booking tanpa akun / isi data manual</option>
+                        @foreach ($customers ?? [] as $customer)
+                            <option value="{{ $customer->id }}"
+                                data-name="{{ $customer->name }}"
+                                data-phone="{{ $customer->phone }}">
+                                {{ $customer->name }} — {{ $customer->phone }}
+                            </option>
+                        @endforeach
+                    </select>
+                    <small>Pilih akun pelanggan yang sudah terdaftar. Belum punya akun? Gunakan tombol Tambah Pelanggan di menu Kelola Akun terlebih dahulu.</small>
+                </div>
+
                 {{-- NAMA --}}
                 <div class="booking-field">
-
-                    <label for="modal_customer_name">
-                        Nama pelanggan
-                    </label>
-
-                    <input
-                        id="modal_customer_name"
-                        name="customer_name"
-                        type="text"
-                        maxlength="255"
-                        required>
-
+                    <label for="modal_customer_name">Nama pelanggan</label>
+                    <input id="modal_customer_name" name="customer_name" type="text" maxlength="255" required>
                 </div>
 
                 {{-- TELEPON --}}
                 <div class="booking-field">
-
-                    <label for="modal_phone">
-                        Nomor telepon
-                    </label>
-
-                    <input
-                        id="modal_phone"
-                        name="phone"
-                        type="text"
-                        maxlength="20"
-                        required>
-
+                    <label for="modal_phone">Nomor telepon</label>
+                    <input id="modal_phone" name="phone" type="text" maxlength="20" required>
                 </div>
 
                 {{-- LAPANGAN --}}
@@ -854,6 +850,14 @@
     const bookingStoreUrl = @json(route('penjaga.booking.store'));
 
 
+    function isiDataPelangganTerpilih() {
+        const select = document.getElementById('modal_user_id');
+        const option = select.options[select.selectedIndex];
+        if (!option || !option.value) return;
+        document.getElementById('modal_customer_name').value = option.dataset.name || '';
+        document.getElementById('modal_phone').value = option.dataset.phone || '';
+    }
+
     // BUKA MODAL TAMBAH
     function openCreateBooking() {
 
@@ -862,6 +866,7 @@
         bookingForm.action = bookingStoreUrl;
 
         document.getElementById('bookingMethodField').innerHTML = '';
+        document.getElementById('modal_user_id').value = '';
 
         document.getElementById('bookingModalTitle').textContent =
             'Tambah Booking';
@@ -896,6 +901,7 @@
         document.getElementById('bookingSubmitButton').textContent =
             'Simpan Perubahan';
 
+        document.getElementById('modal_user_id').value = '';
         document.getElementById('modal_customer_name').value =
             button.dataset.customer || '';
 

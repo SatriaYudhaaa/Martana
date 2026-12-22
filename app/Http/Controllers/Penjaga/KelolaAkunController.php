@@ -5,51 +5,37 @@ namespace App\Http\Controllers\Penjaga;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules\Password;
 
 class KelolaAkunController extends Controller
 {
-    
     public function index(Request $request)
     {
-        // Query khusus akun pelanggan
         $baseQuery = User::where('role', 'pelanggan');
 
-        // Statistik akun berdasarkan database
         $totalPelanggan = (clone $baseQuery)->count();
+        $totalAktif = (clone $baseQuery)->where('is_active', true)->count();
+        $totalNonaktif = (clone $baseQuery)->where('is_active', false)->count();
 
-        $totalAktif = (clone $baseQuery)
-            ->where('is_active', true)
-            ->count();
-
-        $totalNonaktif = (clone $baseQuery)
-            ->where('is_active', false)
-            ->count();
-
-        // Query daftar pelanggan
         $query = User::where('role', 'pelanggan');
 
-        // Pencarian nama atau email
         if ($request->filled('search')) {
-            $search = $request->search;
-
+            $search = $request->string('search')->toString();
             $query->where(function ($q) use ($search) {
-                $q->where('name', 'ilike', "%{$search}%")
-                  ->orWhere('email', 'ilike', "%{$search}%");
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%")
+                  ->orWhere('phone', 'like', "%{$search}%");
             });
         }
 
-        // Filter status akun
         if ($request->status === 'aktif') {
             $query->where('is_active', true);
         } elseif ($request->status === 'nonaktif') {
             $query->where('is_active', false);
         }
 
-        // Ambil data pelanggan
-        $users = $query
-            ->latest()
-            ->paginate(10)
-            ->withQueryString();
+        $users = $query->latest()->paginate(10)->withQueryString();
 
         return view('penjaga.kelola-akun.index', compact(
             'users',
@@ -57,5 +43,39 @@ class KelolaAkunController extends Controller
             'totalAktif',
             'totalNonaktif'
         ));
+    }
+
+    /**
+     * Penjaga membuat akun pelanggan untuk pelanggan yang membutuhkan bantuan.
+     * Password sementara dibuat sistem dan harus disampaikan secara langsung
+     * kepada pelanggan melalui kanal yang aman.
+     */
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'phone' => ['required', 'regex:/^08[0-9]{10}$/', 'unique:users,phone'],
+            'password' => ['required', 'confirmed', Password::min(8)],
+        ], [
+            'name.required' => 'Nama pelanggan wajib diisi.',
+            'email.unique' => 'Email sudah digunakan oleh akun lain.',
+            'phone.regex' => 'Nomor HP harus diawali 08 dan berjumlah 12 digit.',
+            'phone.unique' => 'Nomor HP sudah terdaftar.',
+            'password.confirmed' => 'Konfirmasi password tidak cocok.',
+            'password.min' => 'Password minimal 8 karakter.',
+        ]);
+
+        User::create([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'phone' => $validated['phone'],
+            'password' => Hash::make($validated['password']),
+            'role' => 'pelanggan',
+            'is_active' => true,
+        ]);
+
+        return redirect()->route('penjaga.kelola-akun')
+            ->with('success', 'Akun pelanggan berhasil dibuat. Sampaikan email dan password sementara kepada pelanggan secara langsung.');
     }
 }

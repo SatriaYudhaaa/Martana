@@ -291,7 +291,7 @@
                                 <form
                                     action="{{ route('penjaga.transaksi.destroy', $item->id) }}"
                                     method="POST"
-                                    onsubmit="return confirm('PERINGATAN: Transaksi dan data pembayarannya akan dihapus permanen. Yakin ingin melanjutkan?')">
+                                    data-confirm="delete" data-confirm-title="Konfirmasi penghapusan" data-confirm-message="PERINGATAN: Transaksi dan data pembayarannya akan dihapus permanen. Yakin ingin melanjutkan?" data-confirm-label="Ya, hapus">
 
                                     @csrf
                                     @method('DELETE')

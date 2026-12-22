@@ -186,6 +186,54 @@
             background: rgba(255,255,255,.10);
         }
 
+        /* CUSTOM CONFIRMATION DIALOG */
+        .martana-confirm-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 100000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(10, 25, 19, .62);
+            backdrop-filter: blur(3px);
+        }
+        .martana-confirm-overlay.is-open { display: flex; }
+        .martana-confirm-dialog {
+            width: min(420px, 100%);
+            padding: 26px;
+            border-radius: 18px;
+            background: #fff;
+            box-shadow: 0 24px 70px rgba(0,0,0,.24);
+            text-align: center;
+            animation: martanaDialogIn .18s ease-out;
+        }
+        .martana-confirm-icon {
+            width: 56px;
+            height: 56px;
+            display: grid;
+            place-items: center;
+            margin: 0 auto 15px;
+            border-radius: 50%;
+            background: #fff1e6;
+            color: #c66a19;
+            font-size: 25px;
+        }
+        .martana-confirm-dialog h3 { color: #183f32; font-size: 19px; margin-bottom: 8px; }
+        .martana-confirm-dialog p { color: #64748b; font-size: 13px; line-height: 1.6; margin-bottom: 22px; }
+        .martana-confirm-actions { display: flex; justify-content: center; gap: 10px; }
+        .martana-confirm-actions button {
+            min-width: 112px; border: 0; border-radius: 9px; padding: 11px 15px;
+            font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+        }
+        .martana-confirm-cancel { background: #eef3ef; color: #42534a; }
+        .martana-confirm-accept { background: #08764f; color: #fff; }
+        .martana-confirm-accept.is-danger { background: #b33c35; }
+        @keyframes martanaDialogIn {
+            from { opacity: 0; transform: translateY(8px) scale(.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
         /* MAIN CONTENT */
         .main {
             margin-left: 255px;
@@ -249,6 +297,82 @@
         .page-heading p {
             font-size: 13px;
             color: #64748b;
+        }
+
+        /* CUSTOM CONFIRMATION DIALOG */
+        .martana-confirm-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 100000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(10, 25, 19, .62);
+            backdrop-filter: blur(3px);
+        }
+
+        .martana-confirm-overlay.is-open { display: flex; }
+
+        .martana-confirm-dialog {
+            width: min(420px, 100%);
+            padding: 26px;
+            border-radius: 18px;
+            background: #fff;
+            box-shadow: 0 24px 70px rgba(0,0,0,.24);
+            text-align: center;
+            animation: martanaDialogIn .18s ease-out;
+        }
+
+        .martana-confirm-icon {
+            width: 56px;
+            height: 56px;
+            display: grid;
+            place-items: center;
+            margin: 0 auto 15px;
+            border-radius: 50%;
+            background: #fff1e6;
+            color: #c66a19;
+            font-size: 25px;
+        }
+
+        .martana-confirm-dialog h3 {
+            color: #183f32;
+            font-size: 19px;
+            margin-bottom: 8px;
+        }
+
+        .martana-confirm-dialog p {
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-bottom: 22px;
+        }
+
+        .martana-confirm-actions {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .martana-confirm-actions button {
+            min-width: 112px;
+            border: 0;
+            border-radius: 9px;
+            padding: 11px 15px;
+            font: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .martana-confirm-cancel { background: #eef3ef; color: #42534a; }
+        .martana-confirm-accept { background: #08764f; color: #fff; }
+        .martana-confirm-accept.is-danger { background: #b33c35; }
+
+        @keyframes martanaDialogIn {
+            from { opacity: 0; transform: translateY(8px) scale(.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
         }
 
         /* RESPONSIVE */
@@ -448,7 +572,7 @@
 
                 @csrf
 
-                <button type="submit" class="logout-button">
+                <button type="submit" class="logout-button" data-confirm="logout" data-confirm-title="Keluar dari akun?" data-confirm-message="Kamu akan keluar dari panel penjaga. Lanjutkan?" data-confirm-label="Ya, logout">
 
                     <i class="bi bi-box-arrow-left"></i>
                     <span class="logout-text">Logout</span>
@@ -514,6 +638,102 @@
 
     </main>
 
+
+
+    {{-- CUSTOM DIALOG KONFIRMASI --}}
+    <div id="martanaConfirm" class="martana-confirm-overlay" aria-hidden="true">
+        <div class="martana-confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="martanaConfirmTitle">
+            <div class="martana-confirm-icon"><i class="bi bi-exclamation-circle"></i></div>
+            <h3 id="martanaConfirmTitle">Konfirmasi tindakan</h3>
+            <p id="martanaConfirmMessage">Apakah kamu yakin ingin melanjutkan?</p>
+            <div class="martana-confirm-actions">
+                <button type="button" class="martana-confirm-cancel" id="martanaConfirmCancel">Batal</button>
+                <button type="button" class="martana-confirm-accept" id="martanaConfirmAccept">Ya, lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    (() => {
+        const overlay = document.getElementById('martanaConfirm');
+        if (!overlay) return;
+
+        const title = document.getElementById('martanaConfirmTitle');
+        const message = document.getElementById('martanaConfirmMessage');
+        const accept = document.getElementById('martanaConfirmAccept');
+        const cancel = document.getElementById('martanaConfirmCancel');
+        let skipNextSubmit = false;
+        let pendingForm = null;
+        let previousFocus = null;
+
+        const closeDialog = () => {
+            overlay.classList.remove('is-open');
+            overlay.setAttribute('aria-hidden', 'true');
+            pendingForm = null;
+            if (previousFocus) previousFocus.focus();
+        };
+
+        const openDialog = (form, trigger) => {
+            pendingForm = form;
+            previousFocus = trigger;
+            const source = trigger || form;
+            title.textContent = source.dataset.confirmTitle || 'Konfirmasi tindakan';
+            message.textContent = source.dataset.confirmMessage || 'Apakah kamu yakin ingin melanjutkan?';
+            accept.textContent = source.dataset.confirmLabel || 'Ya, lanjutkan';
+            accept.classList.toggle('is-danger', source.dataset.confirm === 'delete' || source.dataset.confirm === 'logout');
+            overlay.classList.add('is-open');
+            overlay.setAttribute('aria-hidden', 'false');
+            accept.focus();
+        };
+
+        document.addEventListener('submit', (event) => {
+            const form = event.target;
+            if (!(form instanceof HTMLFormElement)) return;
+
+            if (skipNextSubmit) {
+                skipNextSubmit = false;
+                return;
+            }
+
+            const submitter = event.submitter;
+            const trigger = submitter && submitter.matches('[data-confirm]')
+                ? submitter
+                : form.querySelector('[data-confirm]');
+            const needsConfirmation = form.dataset.confirm || trigger;
+            if (!needsConfirmation || form.dataset.confirmed === 'true') return;
+
+            event.preventDefault();
+            openDialog(form, trigger || form);
+        }, true);
+
+        accept.addEventListener('click', () => {
+            if (!pendingForm) return;
+            const form = pendingForm;
+            const trigger = previousFocus;
+            const submitter = trigger instanceof HTMLElement && trigger.form === form
+                ? trigger
+                : undefined;
+
+            form.dataset.confirmed = 'true';
+            skipNextSubmit = true;
+            closeDialog();
+
+            if (submitter) {
+                form.requestSubmit(submitter);
+            } else {
+                form.requestSubmit();
+            }
+        });
+
+        cancel.addEventListener('click', closeDialog);
+        overlay.addEventListener('click', (event) => {
+            if (event.target === overlay) closeDialog();
+        });
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && overlay.classList.contains('is-open')) closeDialog();
+        });
+    })();
+    </script>
 
     @stack('scripts')
 

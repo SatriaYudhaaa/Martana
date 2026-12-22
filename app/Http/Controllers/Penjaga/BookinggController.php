@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Penjaga;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\Court;
+use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -21,8 +22,12 @@ class BookinggController extends Controller
             ->paginate(10);
 
         $courts = Court::orderBy('name')->get();
+        $customers = User::where('role', 'pelanggan')
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get(['id', 'name', 'phone']);
 
-        return view('penjaga.booking.index', compact('bookings', 'courts'));
+        return view('penjaga.booking.index', compact('bookings', 'courts', 'customers'));
     }
 
     // DOWNLOAD SELURUH DATA BOOKING PDF
@@ -46,7 +51,20 @@ class BookinggController extends Controller
     {
         $data = $this->validateBooking($request);
 
-        $booking = DB::transaction(function () use ($data, $request) {
+        $validatedUserId = $request->validate([
+            'user_id' => ['nullable', 'integer', 'exists:users,id'],
+        ])['user_id'] ?? null;
+
+        $customer = $validatedUserId
+            ? User::where('role', 'pelanggan')->where('is_active', true)->findOrFail($validatedUserId)
+            : null;
+
+        if ($customer) {
+            $data['customer_name'] = $customer->name;
+            $data['phone'] = $customer->phone;
+        }
+
+        $booking = DB::transaction(function () use ($data, $request, $customer) {
 
             $court = Court::where('is_active', true)
                 ->lockForUpdate()
@@ -70,7 +88,7 @@ class BookinggController extends Controller
                 : null;
 
             return Booking::create([
-                'user_id' => null,
+                'user_id' => $customer?->id,
                 'customer_name' => $data['customer_name'],
                 'phone' => $data['phone'],
                 'court_id' => $court->id,
