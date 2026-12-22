@@ -975,12 +975,13 @@ document.querySelectorAll('form[data-confirm-title]').forEach((form) => {
         const type = form.dataset.confirmType;
         const isDelete = type === 'delete';
         const isConfirm = type === 'confirm';
+        const isCancel = type === 'cancel';
         const result = await Swal.fire({
             icon: isDelete || !isConfirm ? 'warning' : 'question',
             title: form.dataset.confirmTitle,
             text: form.dataset.confirmText,
             showCancelButton: true,
-            confirmButtonText: isDelete ? 'Ya, hapus' : (isConfirm ? 'Ya, konfirmasi' : 'Ya, lanjutkan'),
+            confirmButtonText: isDelete ? 'Ya, hapus' : (isConfirm ? 'Ya, konfirmasi' : (isCancel ? 'Ya, batalkan' : 'Ya, lanjutkan')),
             cancelButtonText: 'Kembali',
             confirmButtonColor: isDelete ? '#dc3545' : '#087f5b',
             cancelButtonColor: '#64748b',
