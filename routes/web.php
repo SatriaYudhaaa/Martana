@@ -301,4 +301,7 @@ Route::middleware(['auth:admin', 'role:penjaga'])
         Route::get('/kelola-akun', [KelolaAkunController::class, 'index'])
             ->name('kelola-akun');
 
+        Route::post('/kelola-akun', [KelolaAkunController::class, 'store'])
+            ->name('kelola-akun.store');
+
     });
