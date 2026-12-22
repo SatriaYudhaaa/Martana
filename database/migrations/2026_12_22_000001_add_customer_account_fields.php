@@ -8,33 +8,41 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('users', function (Blueprint $table) {
-            if (!Schema::hasColumn('users', 'role')) {
-                $table->string('role')->default('pelanggan');
-            }
+        $addRole = !Schema::hasColumn('users', 'role');
+        $addIsActive = !Schema::hasColumn('users', 'is_active');
 
-            if (!Schema::hasColumn('users', 'is_active')) {
-                $table->boolean('is_active')->default(true);
-            }
-        });
+        if ($addRole || $addIsActive) {
+            Schema::table('users', function (Blueprint $table) use ($addRole, $addIsActive) {
+                if ($addRole) {
+                    $table->string('role')->default('pelanggan');
+                }
+
+                if ($addIsActive) {
+                    $table->boolean('is_active')->default(true);
+                }
+            });
+        }
     }
 
     public function down(): void
     {
-        Schema::table('users', function (Blueprint $table) {
-            $columns = [];
+        $dropRole = Schema::hasColumn('users', 'role');
+        $dropIsActive = Schema::hasColumn('users', 'is_active');
 
-            if (Schema::hasColumn('users', 'role')) {
-                $columns[] = 'role';
-            }
+        if ($dropRole || $dropIsActive) {
+            Schema::table('users', function (Blueprint $table) use ($dropRole, $dropIsActive) {
+                $columns = [];
 
-            if (Schema::hasColumn('users', 'is_active')) {
-                $columns[] = 'is_active';
-            }
+                if ($dropRole) {
+                    $columns[] = 'role';
+                }
 
-            if ($columns) {
+                if ($dropIsActive) {
+                    $columns[] = 'is_active';
+                }
+
                 $table->dropColumn($columns);
-            }
-        });
+            });
+        }
     }
 };
