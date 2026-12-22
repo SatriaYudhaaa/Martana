@@ -663,7 +663,7 @@
                             </option>
                         @endforeach
                     </select>
-                    <small>Pilih akun jika booking dibuatkan untuk pelanggan yang sudah memiliki akun Martana.</small>
+                    <small>Pilih akun pelanggan yang sudah terdaftar. Belum punya akun? Gunakan tombol Tambah Pelanggan di menu Kelola Akun terlebih dahulu.</small>
                 </div>
 
                 {{-- NAMA --}}
