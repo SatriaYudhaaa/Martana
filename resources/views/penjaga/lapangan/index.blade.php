@@ -422,7 +422,7 @@
                                 <form
                                     action="{{ route('penjaga.lapangan.destroy', $court->id) }}"
                                     method="POST"
-                                    onsubmit="return confirm('Yakin ingin menghapus lapangan {{ $court->name }}? Lapangan hanya dapat dihapus jika belum memiliki riwayat booking.')">
+                                    data-confirm-title="Hapus lapangan?" data-confirm-text="Lapangan hanya dapat dihapus jika belum memiliki riwayat booking." data-confirm-type="delete">
 
                                     @csrf
                                     @method('DELETE')
@@ -649,6 +649,31 @@
             closeCourtModal();
         }
     });
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+document.querySelectorAll('form[data-confirm-title]').forEach((form) => {
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const type = form.dataset.confirmType;
+        const isDelete = type === 'delete';
+        const isConfirm = type === 'confirm';
+        const result = await Swal.fire({
+            icon: isDelete || !isConfirm ? 'warning' : 'question',
+            title: form.dataset.confirmTitle,
+            text: form.dataset.confirmText,
+            showCancelButton: true,
+            confirmButtonText: isDelete ? 'Ya, hapus' : (isConfirm ? 'Ya, konfirmasi' : 'Ya, lanjutkan'),
+            cancelButtonText: 'Kembali',
+            confirmButtonColor: isDelete ? '#dc3545' : '#087f5b',
+            cancelButtonColor: '#64748b',
+            reverseButtons: true,
+            focusCancel: true
+        });
+        if (result.isConfirmed) form.submit();
+    });
+});
 </script>
 
 @endsection
