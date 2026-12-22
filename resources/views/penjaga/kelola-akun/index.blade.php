@@ -403,8 +403,35 @@
                                 <i class="bi bi-eye"></i>
                                 Detail
                             </button>
-                        </td>
+                            <form
+                            action="{{ route('penjaga.kelola-akun.destroy', $user->id) }}"
+                            method="POST"
+                            style="display:inline;"
+                            data-confirm="true"
+                            data-confirm-title="Hapus Akun Pelanggan?"
+                            data-confirm-message="Akun {{ $user->name }} akan dihapus permanen dari database. Tindakan ini tidak dapat dibatalkan."
+                        >
+                            @csrf
+                            @method('DELETE')
 
+                            <button
+                                type="submit"
+                                style="
+                                    border:none;
+                                    background:#fee2e2;
+                                    color:#b91c1c;
+                                    padding:7px 12px;
+                                    border-radius:7px;
+                                    cursor:pointer;
+                                    font-weight:600;
+                                    font-size:11px;
+                                "
+                            >
+                                <i class="bi bi-trash"></i>
+                                Hapus
+                            </button>
+                        </form>
+                        </td>
                     </tr>
 
                 @empty

@@ -7,6 +7,8 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class KelolaAkunController extends Controller
 {
@@ -77,5 +79,37 @@ class KelolaAkunController extends Controller
 
         return redirect()->route('penjaga.kelola-akun')
             ->with('success', 'Akun pelanggan berhasil dibuat. Sampaikan email dan password sementara kepada pelanggan secara langsung.');
+    }
+    public function destroy($id)
+    {
+        $user = User::where('role', 'pelanggan')->findOrFail($id);
+
+        try {
+            DB::transaction(function () use ($user) {
+                // Jangan hapus akun yang masih memiliki riwayat booking.
+                if ($user->bookings()->exists()) {
+                    throw new \RuntimeException(
+                        'Akun tidak dapat dihapus karena masih memiliki riwayat booking.'
+                    );
+                }
+
+                $user->delete();
+            });
+
+            return redirect()
+                ->route('penjaga.kelola-akun')
+                ->with('success', 'Akun pelanggan berhasil dihapus.');
+
+        } catch (\RuntimeException $e) {
+            return back()->with('error', $e->getMessage());
+
+        } catch (\Throwable $e) {
+            Log::error('Gagal menghapus akun pelanggan: '.$e->getMessage());
+
+            return back()->with(
+                'error',
+                'Akun gagal dihapus. Silakan periksa data terkait.'
+            );
+        }
     }
 }

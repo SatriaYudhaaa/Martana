@@ -32,4 +32,8 @@ class User extends Authenticatable
             'is_active' => 'boolean',
         ];
     }
+    public function bookings()
+    {
+        return $this->hasMany(\App\Models\Booking::class);
+    }
 }

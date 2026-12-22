@@ -303,5 +303,10 @@ Route::middleware(['auth:admin', 'role:penjaga'])
 
         Route::post('/kelola-akun', [KelolaAkunController::class, 'store'])
             ->name('kelola-akun.store');
+        Route::get('/kelola-akun', [KelolaAkunController::class, 'index'])
+            ->name('kelola-akun');
+
+        Route::delete('/kelola-akun/{id}', [KelolaAkunController::class, 'destroy'])
+            ->name('kelola-akun.destroy');
 
     });
