@@ -51,9 +51,11 @@ Route::post('/logout', [AuthController::class, 'logout'])
     ->name('logout');
     
 Route::get('/debug-session', function (\Illuminate\Http\Request $request) {
+    $request->session()->put('debug_test', 'session-berhasil');
+
     return response()->json([
         'session_started' => $request->hasSession(),
-        'session_id' => $request->session()->getId(),
+        'session_value' => $request->session()->get('debug_test'),
         'session_driver' => config('session.driver'),
         'cookie_name' => config('session.cookie'),
         'secure_cookie' => config('session.secure'),
