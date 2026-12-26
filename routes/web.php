@@ -49,6 +49,16 @@ Route::post('/login', [AuthController::class, 'login']);
 
 Route::post('/logout', [AuthController::class, 'logout'])
     ->name('logout');
+    
+Route::get('/debug-session', function () {
+    session(['debug_test' => 'session-berhasil']);
+
+    return response()->json([
+        'session_id' => session()->getId(),
+        'session_value' => session('debug_test'),
+        'session_driver' => config('session.driver'),
+    ]);
+});
 
 
 // ==========================================
