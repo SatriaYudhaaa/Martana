@@ -50,13 +50,14 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::post('/logout', [AuthController::class, 'logout'])
     ->name('logout');
     
-Route::get('/debug-session', function () {
-    session(['debug_test' => 'session-berhasil']);
-
+Route::get('/debug-session', function (\Illuminate\Http\Request $request) {
     return response()->json([
-        'session_id' => session()->getId(),
-        'session_value' => session('debug_test'),
+        'session_started' => $request->hasSession(),
+        'session_id' => $request->session()->getId(),
         'session_driver' => config('session.driver'),
+        'cookie_name' => config('session.cookie'),
+        'secure_cookie' => config('session.secure'),
+        'session_domain' => config('session.domain'),
     ]);
 });
 
