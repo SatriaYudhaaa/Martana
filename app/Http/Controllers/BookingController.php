@@ -91,4 +91,15 @@ public function store(Request $request)
 
     return redirect()->route('payment.show', $booking->id);
 }
+
+// Menampilkan riwayat pesanan pelanggan
+public function history()
+{
+    $bookings = Booking::with('court')
+        ->where('user_id', Auth::guard('web')->id())
+        ->latest()
+        ->get();
+
+    return view('booking.history', compact('bookings'));
+}
 }

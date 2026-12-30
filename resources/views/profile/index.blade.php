@@ -282,18 +282,28 @@
             </div>
 
             <!-- JUDUL DAN TOMBOL EDIT -->
+            <!-- JUDUL DAN TOMBOL -->
             <div class="section-heading">
                 <h2 class="section-title">Informasi Pribadi</h2>
 
-                <button
-                    type="button"
-                    id="editButton"
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <a href="{{ route('booking.history') }}"
                     class="btn-edit"
-                    onclick="aktifkanEdit()"
-                >
-                    <i data-lucide="pencil" style="width:18px;height:18px;"></i>
-                    Edit Profil
-                </button>
+                    style="text-decoration: none;">
+                        <i data-lucide="receipt" style="width:18px;height:18px;"></i>
+                        Riwayat Pesanan
+                    </a>
+
+                    <button
+                        type="button"
+                        id="editButton"
+                        class="btn-edit"
+                        onclick="aktifkanEdit()"
+                    >
+                        <i data-lucide="pencil" style="width:18px;height:18px;"></i>
+                        Edit Profil
+                    </button>
+                </div>
             </div>
 
             <div class="info-box">

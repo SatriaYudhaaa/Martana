@@ -101,6 +101,9 @@ Route::middleware('auth:web')->group(function () {
     Route::get('/booking', [BookingController::class, 'index'])
         ->name('booking.index');
 
+    Route::get('/riwayat-pesanan', [BookingController::class, 'history'])
+        ->name('booking.history');
+
     Route::post('/booking', [BookingController::class, 'store'])
         ->name('booking.store');
 
