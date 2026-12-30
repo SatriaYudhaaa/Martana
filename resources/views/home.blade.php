@@ -79,6 +79,11 @@
                     
             @if (Auth::check())
                 <li class="nav-item">
+        <a class="nav-link" href="{{ route('booking.history') }}">
+            Riwayat Pesanan
+        </a>
+    </li>
+                <li class="nav-item">
                     <a href="{{ route('profile.index') }}"
                     class="nav-link navbar-login-link"
                     style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none;">
